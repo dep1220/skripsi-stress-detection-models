@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hasil Deteksi Indikasi Stres</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(160deg, #eef8f3 0%, #e8f4fb 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* ===== HEADER ===== */
+        header {
+            background: linear-gradient(135deg, #0f5c3a 0%, #1a7a5e 40%, #1a6fa8 100%);
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.25);
+            padding: 0 24px;
+            height: 70px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo {
+            width: 46px;
+            height: 46px;
+            border-radius: 50%;
+            border: 2px solid rgba(255, 255, 255, 0.7);
+            background-color: rgba(255, 255, 255, 0.15);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            color: #fff;
+            font-weight: bold;
+            flex-shrink: 0;
+            backdrop-filter: blur(4px);
+        }
+
+        .header-divider {
+            width: 1px;
+            height: 36px;
+            background-color: rgba(255, 255, 255, 0.3);
+            flex-shrink: 0;
+        }
+
+        .header-text {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .header-subtitle {
+            font-size: 10px;
+            font-weight: 500;
+            color: rgba(255, 255, 255, 0.65);
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+        }
+
+        .header-title {
+            font-size: 17px;
+            font-weight: 700;
+            color: #ffffff;
+            line-height: 1.2;
+            letter-spacing: 0.2px;
+        }
+
+        /* ===== MAIN ===== */
+        main {
+            flex: 1;
+            padding: 24px 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+
+        /* ===== INPUT REVIEW CARD ===== */
+        .card {
+            background-color: rgba(255, 255, 255, 0.6);
+            border: 1px solid #a8d8c8;
+            border-radius: 12px;
+            padding: 16px;
+            backdrop-filter: blur(4px);
+        }
+
+        .card-title {
+            font-size: 12px;
+            font-weight: 600;
+            color: #1a6fa8;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .card-title::before {
+            content: '';
+            display: inline-block;
+            width: 3px;
+            height: 14px;
+            background: linear-gradient(180deg, #1a7a5e, #1a6fa8);
+            border-radius: 2px;
+        }
+
+        /* ===== INPUT PREVIEW (Teks + Foto) ===== */
+        .input-preview {
+            display: flex;
+            gap: 14px;
+            align-items: flex-start;
+        }
+
+        .teks-preview {
+            flex: 1;
+        }
+
+        .teks-preview-label {
+            font-size: 11px;
+            color: #5a8a7a;
+            margin-bottom: 6px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+        }
+
+        .teks-preview-content {
+            background-color: #d8eef5;
+            border: 1px solid #7ab8d8;
+            border-radius: 8px;
+            padding: 12px;
+            font-size: 14px;
+            color: #2c2c2c;
+            line-height: 1.6;
+            min-height: 70px;
+            font-style: italic;
+        }
+
+        .teks-preview-content::before {
+            content: '"';
+            font-size: 18px;
+            color: #1a7a5e;
+            font-style: normal;
+            font-weight: bold;
+        }
+
+        .teks-preview-content::after {
+            content: '"';
+            font-size: 18px;
+            color: #1a7a5e;
+            font-style: normal;
+            font-weight: bold;
+        }
+
+        .foto-preview {
+            flex-shrink: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .foto-preview-label {
+            font-size: 11px;
+            color: #5a8a7a;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+        }
+
+        .foto-box {
+            width: 90px;
+            height: 100px;
+            border-radius: 8px;
+            border: 2px solid #7ec4a8;
+            background: linear-gradient(135deg, #c8e8dc, #c8dff0);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            font-size: 28px;
+        }
+
+        .foto-box img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        /* ===== SKOR CARDS ===== */
+        .skor-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+        }
+
+        .skor-card {
+            border-radius: 12px;
+            padding: 16px 14px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .skor-card-teks {
+            background: linear-gradient(135deg, #d0ecff 0%, #b8e0f5 100%);
+            border: 1px solid #7ab8d8;
+        }
+
+        .skor-card-wajah {
+            background: linear-gradient(135deg, #d0f5e8 0%, #b8ead8 100%);
+            border: 1px solid #6ec4a0;
+        }
+
+        .skor-label {
+            font-size: 11px;
+            font-weight: 600;
+            color: #1a5a42;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            margin-bottom: 4px;
+        }
+
+        .skor-model {
+            font-size: 10px;
+            color: #3a7a9a;
+            margin-bottom: 12px;
+        }
+
+        .skor-nilai {
+            font-size: 36px;
+            font-weight: 800;
+            line-height: 1;
+            background: linear-gradient(135deg, #1a7a5e, #1a6fa8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 4px;
+        }
+
+        .skor-satuan {
+            font-size: 11px;
+            color: #5a7a6a;
+            font-weight: 600;
+        }
+
+        .skor-bar-wrapper {
+            margin-top: 10px;
+            background-color: rgba(255,255,255,0.5);
+            border-radius: 99px;
+            height: 7px;
+            overflow: hidden;
+        }
+
+        .skor-bar {
+            height: 100%;
+            border-radius: 99px;
+            background: linear-gradient(90deg, #1a7a5e, #1a6fa8);
+            transition: width 1s ease;
+        }
+
+        /* ===== KESIMPULAN ===== */
+        .kesimpulan-card {
+            border-radius: 12px;
+            padding: 22px 16px;
+            text-align: center;
+        }
+
+        .kesimpulan-stress {
+            background: linear-gradient(135deg, #fdecea 0%, #fce4e4 100%);
+            border: 2px solid #e87070;
+        }
+
+        .kesimpulan-normal {
+            background: linear-gradient(135deg, #e8f8ec 0%, #d8f0e0 100%);
+            border: 2px solid #5ab870;
+        }
+
+        .kesimpulan-label {
+            font-size: 13px;
+            font-weight: 700;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: #2c2c2c;
+            margin-bottom: 6px;
+        }
+
+        .kesimpulan-nilai {
+            font-size: 26px;
+            font-weight: 900;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        .nilai-stress {
+            color: #c0392b;
+        }
+
+        .nilai-normal {
+            color: #1a7a3e;
+        }
+
+        .kesimpulan-desc {
+            font-size: 12px;
+            color: #6a6a6a;
+            margin-top: 8px;
+            line-height: 1.5;
+        }
+
+        /* ===== BACK BUTTON ===== */
+        .back-btn {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(90deg, #1a7a5e 0%, #1a6fa8 100%);
+            color: #fff;
+            border: none;
+            border-radius: 10px;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+            letter-spacing: 0.5px;
+            transition: opacity 0.2s, transform 0.1s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .back-btn:hover { opacity: 0.88; }
+        .back-btn:active { transform: scale(0.98); }
+
+        /* ===== EMOJI ICON ===== */
+        .status-icon {
+            font-size: 38px;
+            margin-bottom: 8px;
+            display: block;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- HEADER -->
+    <header>
+        <div class="logo">Logo</div>
+        <div class="header-divider"></div>
+        <div class="header-text">
+            <span class="header-subtitle">Sistem Deteksi</span>
+            <span class="header-title">Indikasi Stres Multimodal</span>
+        </div>
+    </header>
+
+    <!-- MAIN -->
+    <main>
+
+        <!-- Input Review -->
+        <div class="card">
+            <div class="card-title">Input yang Dianalisis</div>
+            <div class="input-preview">
+                <div class="teks-preview">
+                    <div class="teks-preview-label">Teks</div>
+                    <div class="teks-preview-content" id="reviewTeks">
+                        malas banget ngerjain skripsi hari ini
+                    </div>
+                </div>
+                <div class="foto-preview">
+                    <div class="foto-preview-label">Wajah</div>
+                    <div class="foto-box" id="fotoBox">
+                        <span>🙍</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Skor Grid -->
+        <div class="card">
+            <div class="card-title">Skor Analisis</div>
+            <div class="skor-grid">
+
+                <!-- Skor Teks -->
+                <div class="skor-card skor-card-teks">
+                    <div class="skor-label">Skor Teks</div>
+                    <div class="skor-model">IndoBERT</div>
+                    <div class="skor-nilai" id="skorTeksNilai">80%</div>
+                    <div class="skor-satuan">Stres</div>
+                    <div class="skor-bar-wrapper">
+                        <div class="skor-bar" id="barTeks" style="width: 80%"></div>
+                    </div>
+                </div>
+
+                <!-- Skor Wajah -->
+                <div class="skor-card skor-card-wajah">
+                    <div class="skor-label">Skor Wajah</div>
+                    <div class="skor-model">Random Forest</div>
+                    <div class="skor-nilai" id="skorWajahNilai">75%</div>
+                    <div class="skor-satuan">Stres</div>
+                    <div class="skor-bar-wrapper">
+                        <div class="skor-bar" id="barWajah" style="width: 75%"></div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- Kesimpulan -->
+        <div class="kesimpulan-card kesimpulan-stress" id="kesimpulanCard">
+            <span class="status-icon" id="statusIcon">😰</span>
+            <div class="kesimpulan-label">Kesimpulan:</div>
+            <div class="kesimpulan-nilai nilai-stress" id="kesimpulanNilai">TERINDIKASI STRES</div>
+            <div class="kesimpulan-desc" id="kesimpulanDesc">
+                Berdasarkan analisis teks dan ekspresi wajah, sistem mendeteksi adanya indikasi stres. Disarankan untuk beristirahat dan berbicara dengan orang kepercayaan.
+            </div>
+        </div>
+
+        <!-- Back Button -->
+        <button class="back-btn" onclick="window.location.href='inputan.html'">
+            ← Analisis Ulang
+        </button>
+
+    </main>
+
+    <script>
+        // ===================================================
+        // Data hasil analisis — nanti diisi dari backend
+        // ===================================================
+        const hasil = {
+            teks: "malas banget ngerjain skripsi hari ini",
+            skorTeks: 80,          // 0-100
+            skorWajah: 75,         // 0-100
+            labelTeks: "Stres",    // "Stres" | "Normal"
+            labelWajah: "Stres",
+            kesimpulan: "stress"   // "stress" | "normal"
+        };
+
+        // Render data
+        document.getElementById('reviewTeks').innerHTML = `"${hasil.teks}"`;
+        document.getElementById('skorTeksNilai').textContent = hasil.skorTeks + '%';
+        document.getElementById('skorWajahNilai').textContent = hasil.skorWajah + '%';
+        document.getElementById('barTeks').style.width = hasil.skorTeks + '%';
+        document.getElementById('barWajah').style.width = hasil.skorWajah + '%';
+
+        if (hasil.kesimpulan === 'normal') {
+            const card = document.getElementById('kesimpulanCard');
+            card.classList.remove('kesimpulan-stress');
+            card.classList.add('kesimpulan-normal');
+            document.getElementById('statusIcon').textContent = '😊';
+            const nilaiEl = document.getElementById('kesimpulanNilai');
+            nilaiEl.classList.remove('nilai-stress');
+            nilaiEl.classList.add('nilai-normal');
+            nilaiEl.textContent = 'TIDAK TERINDIKASI STRES';
+            document.getElementById('kesimpulanDesc').textContent =
+                'Berdasarkan analisis teks dan ekspresi wajah, sistem tidak mendeteksi adanya indikasi stres. Tetap jaga kesehatan dan semangat!';
+        }
+    </script>
+
+</body>
+</html>

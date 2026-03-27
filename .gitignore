@@ -1,0 +1,27 @@
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.env
+
+# Large files - jangan push
+model_indobert_v2_best/
+model_indobert_stress/
+SUARA/
+data_extracted/
+data_wajah_gambar_3label/
+data_wajah_gambar_clean/
+data_wajah_gambar_3label_clean/
+data_wajah_gambar_final/
+data_wajah_gambar_merged/
+data_wajah_gambar_relabeled/
+data_wajah_gambar_split/
+features/
+models/
+tabular_data/
+data_wajah_gambar/
+results_indobert_v2/
+archive (5)
+*.zip
+.DS_Store
